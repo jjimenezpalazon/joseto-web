@@ -2,14 +2,16 @@
 
 Web personal de José Tomás Jiménez Palazón (Joseto), Product Manager.
 
+**En producción:** https://joseto-web.vercel.app
+
 Una sola página en HTML, CSS y JS puro, sin frameworks ni build: todo está en `index.html` (más `privacidad.html`). Es código abierto: puedes usarlo como base para tu propia web.
 
 ## Ramas y entornos
 
-- `staging` → entorno de pruebas en Vercel (URL de preview de la rama). Aquí van todos los cambios.
-- `main` → producción. Solo entra lo revisado en staging, mediante pull request de `staging` a `main`.
+- `staging` → entorno de pruebas en Vercel (URL de preview de la rama, protegida con login de Vercel). Aquí van todos los cambios. Añade `?prod` a la URL para ver cómo quedará en producción.
+- `main` → producción (https://joseto-web.vercel.app). Solo entra lo revisado en staging, mediante pull request de `staging` a `main`.
 
-En producción, el botón del CV, el vídeo de la portada y las fotos de Contacto solo aparecen cuando existen sus archivos. En staging y en local se ven siempre.
+En producción, el botón del CV, el vídeo de la portada y las fotos de Contacto solo aparecen cuando existen sus archivos (mientras no hay vídeo, la portada muestra la ventana «mi-2026-en-datos»). En staging y en local se ven siempre.
 
 ## Archivos que se añaden a mano
 

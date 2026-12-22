@@ -27,7 +27,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "José Tomás Jiménez Palazón", "alternateName": "Joseto", "jobTitle": "Senior Product Manager", "address": {"@type": "PostalAddress", "addressLocality": "Madrid", "addressCountry": "ES"}, "url": "https://joseto-web.vercel.app/", "sameAs": ["https://www.linkedin.com/in/jose-tomas-jimenez-palazon-joseto"]}</script>
 <script>
   // Producción = cualquier dominio salvo local, staging.* y las URLs de rama de Vercel (*-git-staging-*)
-  (function(h, f){ var stg = f === 'file:' || h === 'localhost' || h === '127.0.0.1' || h.indexOf('staging.') === 0 || h.indexOf('-git-staging') > -1;
+  // Añade ?prod a la URL para ver en staging o en local cómo se verá en producción
+  (function(h, f){ var stg = !/[?&]prod(=|&|$)/.test(location.search) && (f === 'file:' || h === 'localhost' || h === '127.0.0.1' || h.indexOf('staging.') === 0 || h.indexOf('-git-staging') > -1);
     document.documentElement.classList.add(stg ? 'is-staging' : 'is-prod'); })(location.hostname, location.protocol);
 </script>
 <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -112,7 +113,11 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;h
 .hero .hint{margin-top:1rem;font:400 13px var(--sans);color:var(--mute)}
 @media (hover:none){.hero .hint{display:none}}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"text video" "stats video";gap:2rem clamp(2rem,5vw,4rem);align-items:start}
-html.is-prod .hero-grid:has(.hero-video:not(.ok)){grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "stats"}
+.hero-term{grid-area:video;align-self:center;width:100%;max-width:520px;justify-self:center;display:none}
+html.is-prod .hero-grid:has(.hero-video:not(.ok)) .hero-term{display:block}
+#typed .line{white-space:pre-wrap;min-height:1.7em}
+.cursor{display:inline-block;width:8px;height:1.05em;background:var(--term-ink);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .hero-text{grid-area:text}.hero-stats{grid-area:stats;max-width:520px}.hero-video{grid-area:video;align-self:center;justify-self:center;width:clamp(320px,28vw,360px)}
 @media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "video" "stats"}.hero-video{width:min(100%,300px)}}
 .hero h1{font:700 clamp(3.5rem,9vw,6.5rem)/.95 var(--sans);letter-spacing:-.045em}
@@ -154,6 +159,12 @@ html.is-prod .hero-grid:has(.hero-video:not(.ok)){grid-template-columns:minmax(0
         <!-- EDITA: sube tu CV como cv.pdf junto a este archivo -->
         <a class="btn btn-line need" data-need="cv.pdf" data-track="CV Downloaded" href="cv.pdf" target="_blank" rel="noopener">Descargar CV</a>
       </div>
+    </div>
+
+    <!-- Solo en producción y mientras no exista video.mp4 -->
+    <div class="term hero-term" aria-label="Mi 2026 en datos">
+      <div class="term-bar"><i></i><i></i><i></i><span>mi-2026-en-datos</span></div>
+      <div class="term-body"><div id="typed"></div></div>
     </div>
 
     <div class="hero-video need" data-need="video.mp4">
@@ -631,6 +642,32 @@ footer.foot a:hover,footer.foot button:hover{color:var(--ink)}
   if (document.documentElement.classList.contains('is-prod')){
     document.querySelectorAll('.need').forEach(el => fetch(el.dataset.need, { method: 'HEAD', cache: 'no-store' })
       .then(r => { if (r.ok) el.classList.add('ok'); }).catch(() => {}));
+  }
+
+  // --- Hero terminal (fallback while there is no video) ---
+  {
+    const term = document.querySelector('.hero-term'), typed = document.getElementById('typed');
+    const lines = [
+      ['<span class="p">$</span> joseto --resumen 2026', 0],
+      ['<span class="ok">✓</span> Autobuses Pepe en producción', 1],
+      ['<span class="c">  buscando mi próximo equipo de producto…</span>', 1]
+    ];
+    const all = () => { typed.innerHTML = lines.map(l => `<div class="line">${l[0]}</div>`).join('') + '<span class="cursor"></span>'; };
+    const type = () => {
+      if (reduce){ all(); return; }
+      let i = 0;
+      const next = () => {
+        if (i >= lines.length){ typed.insertAdjacentHTML('beforeend', '<span class="cursor"></span>'); return; }
+        const [html, instant] = lines[i++];
+        const div = document.createElement('div'); div.className = 'line'; typed.appendChild(div);
+        if (instant){ setTimeout(() => { div.innerHTML = html; next(); }, 380); return; }
+        const text = html.replace(/<[^>]+>/g, ''); let k = 0;
+        const t = setInterval(() => { div.textContent = text.slice(0, ++k); if (k >= text.length){ clearInterval(t); div.innerHTML = html; setTimeout(next, 250); } }, 38);
+      };
+      setTimeout(next, 400);
+    };
+    all();  // contenido completo por si no hay JS de animación
+    if (getComputedStyle(term).display !== 'none'){ typed.innerHTML = ''; type(); }
   }
 
   // --- Hero stats: count-up ---
